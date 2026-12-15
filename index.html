@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Soi xe tải zin</title>
+<meta name="claude:search" content="Ứng dụng kiểm tra xe tải cũ: chọn hãng, dòng xe, đời xe rồi đi qua từng hạng mục cần soi để biết xe còn zin hay đã độ, sửa, đâm đụng. Có sơ đồ vị trí cần xem, chỗ gắn ảnh hoặc video tham chiếu, chấm điểm và tổng kết. Giao diện kiểu phiếu kiểm định xưởng, tông xanh rêu và vàng cảnh báo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#eef0e8;--card:#fbfbf6;--ink:#1d2a22;--mut:#5d6b61;--line:#c9cfc0;--pri:#2f5d46;--pri-t:#fff;--warn:#e0a800;--bad:#b3392b;--ok:#2f7d4f;--hi:rgba(224,168,0,.35);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#141a16;--card:#1d2620;--ink:#e8ede4;--mut:#9aa89d;--line:#34413a;--pri:#6fb08a;--pri-t:#10180f;--ok:#6fc08a;--bad:#e2705f;--hi:rgba(224,168,0,.3)}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#141a16;--card:#1d2620;--ink:#e8ede4;--mut:#9aa89d;--line:#34413a;--pri:#6fb08a;--pri-t:#10180f;--ok:#6fc08a;--bad:#e2705f;--hi:rgba(224,168,0,.3)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "Be Vietnam Pro",system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;margin:0;line-height:1.1}
+h1{font-size:40px;letter-spacing:.2px}
+h2{font-size:30px}
+h3{font-size:22px}
+.sub{color:var(--mut);margin:6px 0 20px}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:16px;margin-bottom:14px}
+label{display:block;font-weight:600;margin:12px 0 4px}
+select{width:100%;padding:12px;font:inherit;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:4px}
+select:disabled{opacity:.5}
+button{font:inherit;font-weight:600;cursor:pointer;border-radius:4px;padding:12px 16px;border:2px solid var(--ink);background:var(--card);color:var(--ink);min-height:44px}
+button.pri{background:var(--pri);color:var(--pri-t);border-color:var(--pri)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,select:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:8px 0 14px}
+.bar i{display:block;height:100%;background:var(--pri);transition:width .25s}
+.tag{display:inline-block;border:2px solid var(--ink);border-radius:4px;padding:2px 8px;font-weight:600;font-size:14px;margin:0 6px 6px 0}
+svg.truck{width:100%;height:auto;display:block;background:var(--bg);border:2px solid var(--line);border-radius:4px}
+.truck .b{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+.truck .w{fill:var(--card);stroke:var(--ink);stroke-width:2.5}
+.truck .z{fill:var(--hi);stroke:var(--warn);stroke-width:3;stroke-dasharray:6 4}
+.media{margin:12px 0;border:2px dashed var(--line);border-radius:4px;padding:10px;text-align:center;color:var(--mut)}
+.media img,.media video{max-width:100%;max-height:300px;border-radius:4px;display:block;margin:0 auto 8px}
+ul.tips{padding-left:20px;margin:8px 0}ul.tips li{margin:4px 0}
+.vote{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.vote button{padding:12px 4px;font-size:15px}
+.vote button[aria-pressed="true"].ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.vote button[aria-pressed="true"].mid{background:var(--warn);color:#1d2a22;border-color:var(--warn)}
+.vote button[aria-pressed="true"].bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+textarea{width:100%;font:inherit;padding:10px;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:4px;min-height:60px}
+.score{font:700 72px/1 "Barlow Condensed",sans-serif}
+.res{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.res:last-child{border:0}
+.dot{font-weight:700}.dot.ok{color:var(--ok)}.dot.mid{color:#a07800}.dot.bad{color:var(--bad)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.link{background:none;border:0;color:var(--mut);text-decoration:underline;padding:6px;min-height:0}
+[hidden]{display:none!important}
+@media print{button,.bar,.media input{display:none}}
+.ref figure{margin:12px 0}.ref img,.ref video{max-width:100%;border-radius:4px;border:2px solid var(--line);display:block}.ref iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:4px}.ref figcaption{color:var(--mut);font-size:14px;margin-top:4px}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><h1>Soi xe tải zin</h1><button class="link" id="theme" type="button">Sáng/Tối</button></div>
+<p class="sub">Chọn xe, rồi đi từng chỗ cần xem. Cuối cùng app tổng kết xe còn zin đến đâu.</p>
+
+<section id="s1">
+<div class="card">
+<h2>Xe cần kiểm tra</h2>
+<label for="brand">Nhãn hiệu</label><select id="brand"></select>
+<label for="model">Số loại / dòng xe</label><select id="model" disabled></select>
+<label for="year">Đời xe</label><select id="year" disabled></select>
+<label for="odo">Số km trên đồng hồ (không bắt buộc)</label>
+<input id="odo" type="number" inputmode="numeric" placeholder="Ví dụ 180000" style="width:100%;padding:12px;font:inherit;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:4px">
+<div style="margin-top:16px"><button class="pri" id="start" disabled style="width:100%">Bắt đầu kiểm tra</button></div>
+</div>
+</section>
+
+<section id="s2" hidden>
+<div id="chips"></div>
+<div class="bar"><i id="prog"></i></div>
+<div class="card">
+<div id="stepno" style="color:var(--mut);font-weight:600"></div>
+<h2 id="stitle"></h2>
+<svg class="truck" viewBox="0 0 300 130" role="img" aria-label="Sơ đồ vị trí cần xem">
+<path class="b" d="M20 88V22h92l24 28v38z" transform="translate(0 0)"/>
+<path class="b" d="M148 26h132v62H148z"/>
+<path class="b" d="M26 28h54v26H26z"/>
+<path class="b" d="M12 88h276"/>
+<circle class="w" cx="58" cy="96" r="17"/><circle class="w" cx="212" cy="96" r="17"/><circle class="w" cx="254" cy="96" r="17"/>
+<rect class="z" id="zone" rx="4"/>
+</svg>
+<p id="where" style="font-weight:600;margin:10px 0 0"></p>
+<ul class="tips" id="tips"></ul>
+<div id="ref"></div>
+<div class="media" id="media">
+<div id="preview"></div>
+<span>Ảnh hoặc video tham chiếu của bạn cho bước này</span><br>
+<input type="file" id="file" accept="image/*,video/*" aria-label="Thêm ảnh hoặc video tham chiếu" style="margin-top:6px;max-width:100%">
+</div>
+<h3>Xe này thế nào?</h3>
+<div class="vote" id="vote">
+<button type="button" class="ok" data-v="2" aria-pressed="false">Zin</button>
+<button type="button" class="mid" data-v="1" aria-pressed="false">Nghi vấn</button>
+<button type="button" class="bad" data-v="0" aria-pressed="false">Đã sửa/độ</button>
+</div>
+<textarea id="note" placeholder="Ghi chú (vết hàn, số khung lệch, sơn lại...)" aria-label="Ghi chú"></textarea>
+</div>
+<div class="row"><button id="prev" type="button">Bước trước</button><button class="pri" id="next" type="button">Bước tiếp</button></div>
+</section>
+
+<section id="s3" hidden>
+<div class="card">
+<div id="head" style="color:var(--mut);font-weight:600"></div>
+<div class="score" id="score"></div>
+<h2 id="verdict" style="margin-bottom:10px"></h2>
+<div id="list"></div>
+</div>
+<div class="row"><button id="back" type="button">Quay lại sửa</button><button id="again" type="button">Kiểm tra xe khác</button><button class="pri" id="copy" type="button">Sao chép kết quả</button></div>
+<p class="sub" id="copied" aria-live="polite"></p>
+</section>
+</main>
+
+<script src="media.js"></script>
+<script>
+const DATA={
+"Hino":["300 Series (XZU)","500 Series (FC/FG/FL)","700 Series (SH)"],
+"Isuzu":["QKR","NMR","NPR","FRR","FVR","FVM"],
+"Hyundai":["Porter H150","Mighty N250","Mighty EX8","HD320"],
+"Thaco":["Frontier TF","Ollin","Auman"],
+"Fuso":["Canter 4.7","Canter 6.5","FI","FJ"],
+"Howo (Sinotruk)":["A7","T5G","Howo cũ"],
+"Dongfeng":["Hoàng Huy","Trường Giang","Dongfeng nhập"],
+"JAC":["N200","N350","X150"]
+};
+const VIN={"Hino":"thường dập ở sườn khung bên phải, phía sau bánh trước","Isuzu":"dập trên longeron khung bên phải, gần bánh trước hoặc dưới ghế phụ","Hyundai":"dập trên khung sườn bên phải; có thêm tem VIN ở trụ cửa","Thaco":"dập trên khung chassis bên phải, đối chiếu tem trụ cửa","Fuso":"dập trên khung bên phải, gần cầu trước","Howo (Sinotruk)":"dập trên khung phía trước bên phải, có thêm tem trên cabin","Dongfeng":"dập trên khung bên phải gần bánh trước","JAC":"dập trên khung bên phải, đối chiếu tem trụ cửa"};
+// zone: [x,y,w,h] trên sơ đồ 300x130
+const STEPS=[
+{t:"Số khung và số máy",z:[12,80,80,14],w:"Sườn khung bên phải phía trước và thân máy.",tips:b=>["Số khung "+VIN[b]+".","Số khung phải sắc nét, thẳng hàng, không bị mài, không có sơn phủ dày hoặc vết hàn xung quanh.","Chụp số khung và số máy, đối chiếu đúng từng ký tự với giấy đăng ký và đăng kiểm.","Số máy nằm trên thân máy: chữ dập bị mài hoặc dập lại sẽ có đường nét lệch, không đều."]},
+{t:"Giấy tờ và đăng kiểm",z:null,w:"Đăng ký xe, sổ đăng kiểm, tem kiểm định.",tips:()=>["Số khung, số máy, màu sơn, tải trọng trong giấy phải khớp với xe thật.","Xem lịch sử đăng kiểm: thay đổi kích thước thùng, đổi màu hay hoán cải đều có ghi chú.","Số km trên các lần đăng kiểm tăng đều, không bị tụt."]},
+{t:"Cabin: sơn, mép gioăng, bản lề",z:[26,24,90,64],w:"Toàn bộ cabin, nhất là trụ A/B, nóc, mép cửa.",tips:()=>["Mở cửa xem mép gioăng: sơn dính lên gioăng là dấu hiệu sơn lại.","Soi dưới đèn nghiêng để thấy chỗ sơn lệch tông, vỏ cam hoặc nhám.","Vít bắt bản lề, bắt cabin phải còn sơn nguyên, không có vết cờ lê.","Mối hàn nhà máy đều và có keo; mối hàn thợ thô, không có keo."]},
+{t:"Khung gầm (chassis)",z:[12,84,276,10],w:"Hai thanh dọc khung, các dầm ngang, chỗ bắt nhíp.",tips:()=>["Nhìn khung từ phía sau: cong vênh, nắn lại hoặc có vết hàn nối là xe từng đâm hoặc cắt kéo dài.","Tìm vết cắt hàn ở đoạn sau cabin và sau bánh cuối: dấu hiệu độ kéo dài khung.","Lỗ bắt, đinh tán nhà máy đều nhau; lỗ khoan thêm thường lệch hàng.","Sơn gầm cũ nhưng đồng đều, không loang chỗ mới chỗ cũ."]},
+{t:"Thùng xe",z:[148,26,132,62],w:"Sàn, vách, sườn thùng và khung cùm bắt thùng với chassis.",tips:()=>["So kích thước thùng với giấy tờ: thùng dài hơn hoặc cao hơn là đã độ.","Sàn thùng thay mới, hàn vá nhiều là xe chạy nặng hoặc đã sửa.","Cùm bắt thùng với khung phải còn sơn nguyên, không có vết hàn thêm.","Mở cửa hậu: gioăng, bản lề, khoá còn đồng bộ với đời xe."]},
+{t:"Động cơ",z:[26,24,90,64],w:"Khoang máy: nắp máy, đáy cạt te, các ống dẫn, dây curoa.",tips:()=>["Máy sạch sẽ bất thường mới rửa kỹ: tìm dầu rò ở gioăng nắp máy, đáy cạt te, ron bơm cao áp.","Bulông, ốc nắp máy còn sơn nguyên, không có vết cờ lê sáng kim loại.","Khởi động nguội: khói trắng nhiều, khói đen, tiếng gõ đều là dấu hiệu xấu.","Phụ kiện (turbo, bơm, két nước) cùng một tông cũ; một chi tiết mới tinh nổi bật là đã thay."]},
+{t:"Hộp số, cầu, láp",z:[92,82,130,14],w:"Hộp số, láp các đăng, vi sai cầu sau.",tips:()=>["Vỏ hộp số, vỏ cầu rò dầu hoặc có vết hàn là đã sửa nặng.","Thử vào số ở tất cả các cấp: nhảy số, kêu rít, khó vào là dấu hiệu mòn.","Các đăng, bi chữ thập không rơ khi lắc tay."]},
+{t:"Hệ thống treo và phanh",z:[40,92,230,28],w:"Nhíp lá, giảm xóc, má phanh, tang trống, ống hơi.",tips:()=>["Số lá nhíp đúng chuẩn hãng; thêm lá nhíp là chở quá tải hoặc độ tải.","Nhíp gãy, thay lẻ từng lá, bu lông quang nhíp mới tinh là dấu hiệu đã sửa.","Ống hơi, bầu phanh nứt hoặc thay mới không đồng bộ.","Tang trống, má phanh mòn bất thường theo số km đồng hồ."]},
+{t:"Lốp và mâm",z:[41,79,34,34],w:"Cả bốn đến sáu bánh và bánh dự phòng.",tips:()=>["Xem tuần tháng sản xuất trên hông lốp: lốp cùng bộ sẽ gần tuần nhau.","Mòn lệch một bên là dấu hiệu khung hoặc cầu bị lệch.","Mâm còn thương hiệu và kích thước đúng chuẩn hãng, không chế mâm khác."]},
+{t:"Nội thất và đồng hồ km",z:[26,24,54,30],w:"Ghế, vô lăng, bàn đạp, đồng hồ táp lô.",tips:()=>["Độ mòn vô lăng, cần số, bàn đạp phải khớp với số km đồng hồ.","Ghế lái xẹp, rách nhiều nhưng đồng hồ vài chục nghìn km là nghi tua lại.","Ốc táp lô có dấu mở, dây điện lộn xộn là có thể đã can thiệp đồng hồ.","Điều hoà, còi, đèn báo đủ và chạy bình thường."]},
+{t:"Kính, đèn, tem nhãn",z:[26,24,54,30],w:"Kính chắn gió, kính cửa, đèn pha, đèn hậu.",tips:()=>["Mỗi tấm kính có mã năm sản xuất: phải gần với đời xe, kính mới hơn nhiều là đã thay do va chạm.","Đèn pha, đèn hậu cùng tông ố vàng; một bên mới tinh là đã thay một bên.","Tem trụ cửa còn nguyên, không bị bóc dán lại."]}
+];
+const KEYS=["vin","giay-to","cabin","khung","thung","dong-co","hop-so","treo-phanh","lop","noi-that","kinh-den"];
+const $=id=>document.getElementById(id);
+const st={brand:"",model:"",year:"",odo:"",i:0,vote:[],note:[],media:[]};
+function fill(sel,list,ph){sel.innerHTML='<option value="">'+ph+'</option>'+list.map(x=>'<option>'+x+'</option>').join('');}
+fill($("brand"),Object.keys(DATA),"Chọn nhãn hiệu");
+$("brand").onchange=e=>{st.brand=e.target.value;fill($("model"),st.brand?DATA[st.brand]:[],"Chọn dòng xe");$("model").disabled=!st.brand;$("year").disabled=true;fill($("year"),[],"Chọn đời xe");chk()};
+$("model").onchange=e=>{st.model=e.target.value;const ys=[];for(let y=2026;y>=2005;y--)ys.push(y);fill($("year"),st.model?ys:[],"Chọn đời xe");$("year").disabled=!st.model;chk()};
+$("year").onchange=e=>{st.year=e.target.value;chk()};
+function chk(){$("start").disabled=!(st.brand&&st.model&&st.year)}
+function show(n){["s1","s2","s3"].forEach(s=>$(s).hidden=s!=="s"+n);window.scrollTo(0,0)}
+$("start").onclick=()=>{st.odo=$("odo").value;st.i=0;st.vote=STEPS.map(()=>null);st.note=STEPS.map(()=>"");st.media=STEPS.map(()=>null);render();show(2)};
+function render(){
+const s=STEPS[st.i],n=STEPS.length;
+$("chips").innerHTML=[st.brand,st.model,"Đời "+st.year,st.odo?Number(st.odo).toLocaleString("vi-VN")+" km":""].filter(Boolean).map(x=>'<span class="tag">'+x+'</span>').join("");
+$("prog").style.width=((st.i+1)/n*100)+"%";
+$("stepno").textContent="Hạng mục "+(st.i+1)+" trên "+n;
+$("stitle").textContent=s.t;
+const z=$("zone");
+if(s.z){z.style.display="";z.setAttribute("x",s.z[0]);z.setAttribute("y",s.z[1]);z.setAttribute("width",s.z[2]);z.setAttribute("height",s.z[3])}else z.style.display="none";
+$("where").textContent="Xem ở đâu: "+s.w;
+$("tips").innerHTML=s.tips(st.brand).map(t=>"<li>"+t+"</li>").join("");
+const K=KEYS[st.i],M=window.MEDIA||{};
+const list=(M[st.brand+"|"+st.model]||{})[K]||(M[st.brand]||{})[K]||(M["*"]||{})[K]||[];
+const ref=$("ref");ref.className="ref";ref.textContent="";
+list.forEach(x=>{const f=document.createElement("figure");let e;
+if(x.youtube){e=document.createElement("iframe");e.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(x.youtube);e.allowFullscreen=true;e.title=x.caption||"Video";}
+else if(x.video){e=document.createElement("video");e.controls=true;e.src=x.video;}
+else{e=document.createElement("img");e.src=x.img;e.alt=x.caption||"Ảnh tham chiếu";e.loading="lazy";}
+f.appendChild(e);if(x.caption){const c=document.createElement("figcaption");c.textContent=x.caption;f.appendChild(c)}ref.appendChild(f)});
+const m=st.media[st.i];
+$("preview").innerHTML=m?(m.v?'<video controls src="'+m.u+'"></video>':'<img alt="Ảnh tham chiếu" src="'+m.u+'">'):"";
+$("file").value="";
+document.querySelectorAll("#vote button").forEach(b=>b.setAttribute("aria-pressed",String(st.vote[st.i]===+b.dataset.v)));
+$("note").value=st.note[st.i];
+$("prev").disabled=st.i===0;
+$("next").textContent=st.i===n-1?"Xem kết quả":"Bước tiếp";
+}
+$("file").onchange=e=>{const f=e.target.files[0];if(!f)return;st.media[st.i]={u:URL.createObjectURL(f),v:f.type.startsWith("video")};render()};
+document.querySelectorAll("#vote button").forEach(b=>b.onclick=()=>{st.vote[st.i]=+b.dataset.v;render()});
+$("note").oninput=e=>{st.note[st.i]=e.target.value};
+$("prev").onclick=()=>{if(st.i>0){st.i--;render();window.scrollTo(0,0)}};
+$("next").onclick=()=>{if(st.i<STEPS.length-1){st.i++;render();window.scrollTo(0,0)}else result()};
+const L=["Đã sửa/độ","Nghi vấn","Zin"],C=["bad","mid","ok"];
+function result(){
+const done=st.vote.filter(v=>v!==null),mx=STEPS.length*2;
+const sum=done.reduce((a,b)=>a+b,0),pct=Math.round(sum/mx*100);
+const bad=st.vote.filter(v=>v===0).length;
+$("head").textContent=st.brand+" "+st.model+", đời "+st.year+" ("+done.length+"/"+STEPS.length+" hạng mục đã chấm)";
+$("score").textContent=pct+"%";
+let v;
+if(done.length<STEPS.length)v="Chưa chấm đủ, kết quả chỉ để tham khảo";
+else if(bad>=3||pct<50)v="Xe đã sửa, độ nhiều. Cân nhắc kỹ";
+else if(bad>=1||pct<80)v="Xe có điểm đáng ngờ, nên nhờ thợ kiểm tra thêm";
+else v="Xe còn khá zin";
+$("verdict").textContent=v;
+$("list").innerHTML=STEPS.map((s,i)=>{const x=st.vote[i];return '<div class="res"><div><strong>'+s.t+'</strong>'+(st.note[i]?'<div style="color:var(--mut);font-size:14px"></div>':"")+'</div><span class="dot '+(x===null?"":C[x])+'">'+(x===null?"Chưa chấm":L[x])+'</span></div>'}).join("");
+[...$("list").querySelectorAll(".res")].forEach((r,i)=>{const d=r.querySelector("div div");if(d)d.textContent=st.note[i]});
+$("copied").textContent="";show(3);
+}
+$("back").onclick=()=>{render();show(2)};
+$("again").onclick=()=>{show(1)};
+$("copy").onclick=async()=>{
+const t=$("head").textContent+"\nKết quả: "+$("score").textContent+" - "+$("verdict").textContent+"\n"+STEPS.map((s,i)=>"- "+s.t+": "+(st.vote[i]===null?"Chưa chấm":L[st.vote[i]])+(st.note[i]?" ("+st.note[i]+")":"")).join("\n");
+try{await navigator.clipboard.writeText(t);$("copied").textContent="Đã sao chép kết quả."}catch(e){$("copied").textContent="Không sao chép được. Hãy chụp màn hình kết quả."}
+};
+$("theme").onclick=()=>{const r=document.documentElement;const d=r.dataset.theme==="dark"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches);r.dataset.theme=d?"light":"dark"};
+</script>
+</body>
+</html>
